@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Z Chat - Cyberpunk Social</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='18' fill='cyan'>⚡</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-cyan-100 font-rajdhani overflow-hidden min-h-screen relative">
+    <!-- Animated Background -->
+    <div class="fixed inset-0 bg-gradient-to-br from-black via-purple-900/20 to-cyan-900/20 animate-gradient"></div>
+    <div class="fixed inset-0">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500/5 rounded-full blur-2xl animate-bounce"></div>
+    </div>
+
+    <!-- Notification Sound -->
+    <audio id="notify-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+    <input type="file" id="image-upload-input" accept="image/*" class="hidden" />
+
+    <!-- Login Screen -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xl"></div>
+        <div class="relative z-10 w-full max-w-md">
+            <!-- Animated Logo -->
+            <div class="text-center mb-8">
+                <div class="inline-block">
+                    <h1 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-500 to-blue-500 animate-pulse font-orbitron tracking-wider">
+                        Z CHAT
+                    </h1>
+                    <div class="h-1 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full mt-2 animate-pulse"></div>
+                </div>
+                <p class="text-cyan-300/70 text-sm mt-4 tracking-widest uppercase">Cyberpunk Social Network</p>
+            </div>
+
+            <!-- Login Card -->
+            <div class="glass-card p-8 rounded-3xl border border-cyan-500/30 shadow-2xl shadow-cyan-500/20">
+                <div class="space-y-6">
+                    <div class="text-center">
+                        <h2 class="text-2xl font-bold text-cyan-100 mb-2">Enter the Matrix</h2>
+                        <p class="text-cyan-300/60 text-sm">Choose your digital identity</p>
+                    </div>
+
+                    <button id="google-login-btn" class="w-full glass-btn py-4 rounded-2xl text-white font-bold flex items-center justify-center gap-3 hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300 group">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Continue with Google
+                        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-ping group-hover:animate-pulse"></div>
+                    </button>
+
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-cyan-500/30"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-black text-cyan-400/70">OR</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <input type="text" id="username-input" placeholder="Enter your username" class="w-full glass-input px-4 py-3 rounded-xl text-cyan-100 placeholder-cyan-400/50 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-all" autocomplete="off" minlength="3" maxlength="20">
+                        <button id="login-btn" class="w-full glass-btn py-4 rounded-xl text-cyan-100 font-bold hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300 flex items-center justify-center gap-2 group">
+                            <span>Enter Z Chat</span>
+                            <div class="w-2 h-2 bg-purple-400 rounded-full animate-ping group-hover:animate-pulse"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app-screen" class="hidden h-screen flex relative z-10">
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-toggle" class="md:hidden fixed top-4 left-4 z-50 glass-btn p-3 rounded-xl shadow-lg hover:shadow-cyan-500/30 transition-all duration-300">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-80 bg-black/90 backdrop-blur-xl border-r border-cyan-500/20 flex flex-col fixed md:relative inset-y-0 left-0 z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out md:flex">
+
+            <!-- Profile Section -->
+            <div class="p-6 border-b border-cyan-500/20">
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center text-2xl font-bold shadow-lg shadow-cyan-500/30 hover:scale-105 transition-transform cursor-pointer">
+                            ⚡
+                        </div>
+                        <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-black animate-pulse"></div>
+                    </div>
+                    <div class="flex-1">
+                        <h3 id="display-username" class="text-cyan-100 font-bold text-lg">Loading...</h3>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-cyan-300/70 text-sm">Online</span>
+                            <span id="streak-counter" class="text-orange-400 text-sm flex items-center gap-1 ml-auto">
+                                🔥 0
+                            </span>
+                        </div>
+                        <button id="status-btn" class="text-cyan-400/70 text-sm hover:text-cyan-300 transition-colors mt-1">
+                            Set status...
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex border-b border-cyan-500/20">
+                <button id="tab-chats" class="flex-1 py-4 text-sm font-bold text-cyan-400 border-b-2 border-cyan-500 uppercase tracking-wider hover:bg-cyan-500/10 transition-colors">
+                    Chats
+                </button>
+                <button id="tab-groups" class="flex-1 py-4 text-sm font-bold text-cyan-400/70 border-b-2 border-transparent uppercase tracking-wider hover:bg-cyan-500/10 transition-colors">
+                    Groups
+                </button>
+                <button id="tab-friends" class="flex-1 py-4 text-sm font-bold text-cyan-400/70 border-b-2 border-transparent uppercase tracking-wider hover:bg-cyan-500/10 transition-colors">
+                    Friends
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="p-4 border-b border-cyan-500/20">
+                <div class="relative">
+                    <input type="text" id="search-input" placeholder="Search..." class="w-full glass-input pl-10 pr-4 py-3 rounded-xl text-cyan-100 placeholder-cyan-400/50 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-all">
+                    <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-cyan-400/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar">
+                <!-- Chats Tab -->
+                <div id="chats-list" class="p-4 space-y-2">
+                    <!-- Chats will be populated here -->
+                </div>
+
+                <!-- Groups Tab -->
+                <div id="groups-list" class="hidden p-4 space-y-2">
+                    <!-- Groups will be populated here -->
+                </div>
+
+                <!-- Friends Tab -->
+                <div id="friends-list" class="hidden p-4 space-y-2">
+                    <!-- Friends will be populated here -->
+                </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="p-4 border-t border-cyan-500/20 space-y-3">
+                <button id="theme-switcher-btn" class="w-full glass-btn py-3 rounded-xl text-cyan-100 font-bold flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-teal-500/30 transition-all duration-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M6.05 17.95l-1.414 1.414m0-13.414l1.414 1.414M18.364 17.95l1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                    </svg>
+                    Theme Switch
+                </button>
+                <button id="create-group-btn" class="w-full glass-btn py-3 rounded-xl text-cyan-100 font-bold flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                    </svg>
+                    Create Group
+                </button>
+                <button id="z-scanner-btn" class="w-full glass-btn py-3 rounded-xl text-cyan-100 font-bold flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Z-Scanner
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="flex-1 flex flex-col bg-black/50 backdrop-blur-sm relative">
+            <!-- Chat Header -->
+            <header class="glass-card border-b border-cyan-500/20 p-4 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div id="chat-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-400 to-cyan-500 flex items-center justify-center text-xl font-bold shadow-lg shadow-purple-500/30">
+                        👤
+                    </div>
+                    <div>
+                        <h2 id="chat-name" class="text-cyan-100 font-bold text-xl">Select a chat</h2>
+                        <p id="chat-status" class="text-cyan-300/70 text-sm">Choose someone to start chatting</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="glass-btn p-3 rounded-xl hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                    <button class="glass-btn p-3 rounded-xl hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Area -->
+            <div id="messages-container" class="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+                <!-- Messages will be populated here -->
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="px-6 py-2 text-cyan-400/70 text-sm hidden">
+                <div class="flex items-center gap-2">
+                    <div class="flex space-x-1">
+                        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce delay-100"></div>
+                        <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce delay-200"></div>
+                    </div>
+                    <span>Someone is typing...</span>
+                </div>
+            </div>
+
+            <!-- Message Input -->
+            <footer class="glass-card border-t border-cyan-500/20 p-4">
+                <div class="flex items-end gap-3">
+                    <button id="emoji-btn" class="glass-btn p-3 rounded-xl hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300">
+                        😊
+                    </button>
+                    <button id="image-btn" class="glass-btn p-3 rounded-xl hover:shadow-lg hover:shadow-green-500/30 transition-all duration-300">
+                        📎
+                    </button>
+                    <input type="text" id="message-input" placeholder="Type your message..." class="flex-1 glass-input px-4 py-3 rounded-xl text-cyan-100 placeholder-cyan-400/50 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-all resize-none" autocomplete="off">
+                    <button id="send-btn" class="glass-btn p-4 rounded-xl hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-300 group">
+                        <svg class="w-6 h-6 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Status Modal -->
+    <div id="status-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xl"></div>
+        <div class="relative z-10 w-full max-w-md glass-card p-6 rounded-3xl border border-cyan-500/30 shadow-2xl shadow-cyan-500/20">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-cyan-100">Set Status</h3>
+                <button id="close-status-modal" class="text-cyan-400/70 hover:text-cyan-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <textarea id="status-input" placeholder="What's your status?" class="w-full glass-input px-4 py-3 rounded-xl text-cyan-100 placeholder-cyan-400/50 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-all resize-none h-24"></textarea>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="quick-status-btn glass-btn py-2 px-4 rounded-xl text-sm hover:shadow-lg hover:shadow-cyan-500/30 transition-all" data-status="🎮 Gaming">🎮 Gaming</button>
+                    <button class="quick-status-btn glass-btn py-2 px-4 rounded-xl text-sm hover:shadow-lg hover:shadow-cyan-500/30 transition-all" data-status="📚 Studying">📚 Studying</button>
+                    <button class="quick-status-btn glass-btn py-2 px-4 rounded-xl text-sm hover:shadow-lg hover:shadow-cyan-500/30 transition-all" data-status="😴 Away">😴 Away</button>
+                    <button class="quick-status-btn glass-btn py-2 px-4 rounded-xl text-sm hover:shadow-lg hover:shadow-cyan-500/30 transition-all" data-status="⚡ Busy">⚡ Busy</button>
+                </div>
+                <button id="save-status-btn" class="w-full glass-btn py-3 rounded-xl text-cyan-100 font-bold hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300">
+                    Save Status
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Z-Scanner Modal -->
+    <div id="scanner-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xl"></div>
+        <div class="relative z-10 w-full max-w-2xl glass-card p-6 rounded-3xl border border-cyan-500/30 shadow-2xl shadow-cyan-500/20">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-cyan-100 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Z-Scanner Analysis
+                </h3>
+                <button id="close-scanner-modal" class="text-cyan-400/70 hover:text-cyan-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card p-4 rounded-xl border border-cyan-500/20">
+                        <h4 class="text-cyan-100 font-bold mb-2">Most Active Friend</h4>
+                        <p id="scanner-active-friend" class="text-cyan-300/70">Analyzing...</p>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border border-cyan-500/20">
+                        <h4 class="text-cyan-100 font-bold mb-2">Chat Summary</h4>
+                        <p id="scanner-summary" class="text-cyan-300/70 text-sm">Processing conversation data...</p>
+                    </div>
+                </div>
+                <div class="glass-card p-4 rounded-xl border border-cyan-500/20">
+                    <h4 class="text-cyan-100 font-bold mb-3">Important Highlights</h4>
+                    <div id="scanner-highlights" class="space-y-2 text-sm text-cyan-300/70">
+                        Scanning for keywords...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div id="emoji-picker" class="hidden fixed bottom-20 left-4 z-50 glass-card p-4 rounded-2xl border border-cyan-500/30 shadow-2xl shadow-cyan-500/20 max-w-xs">
+        <div class="grid grid-cols-6 gap-2">
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">😀</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">😂</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">❤️</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">👍</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">👎</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">🔥</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">⚡</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">💎</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">🚀</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">🎮</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">🎯</button>
+            <button class="emoji-btn text-2xl hover:scale-125 transition-transform">🏆</button>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
